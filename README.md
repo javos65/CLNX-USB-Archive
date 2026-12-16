@@ -175,6 +175,7 @@ python tools\isp_dashboard.py
 CLNX-USB Archive/
 ├── README.md
 ├── LICENSE
+├── bitstream/                   Ready-to-program bitstream (latest build)
 ├── images/                      Photos and diagrams used in this README
 ├── CLNXU documentation/         Board user guide, device datasheet, UVC reference design,
 │                                IMX219 datasheet and driver reference
@@ -198,19 +199,19 @@ CLNX-USB Archive/
 
 ### Program the board
 
-1. Extract `projects/CLU33_USB_REF.zip` to `C:\lscc\workspace\` (the project paths expect that location).
-2. Connect the board over USB and open Radiant Programmer.
-3. Program the bitstream `clu33_uvc/impl_1/mipi_uvc_nx33u_revB_bd_u23axibridge_impl_1.bit`:
+1. Connect the board over USB and open Radiant Programmer.
+2. Program [`bitstream/mipi_uvc_nx33u_revB_bd_u23axibridge_impl_1.bit`](bitstream/mipi_uvc_nx33u_revB_bd_u23axibridge_impl_1.bit) (device LIFCL-33U):
    - **SRAM** for a quick test, or
    - **SPI flash** (W25Q512 profile) for a permanent install.
-4. Reconnect USB. The board enumerates as a USB camera.
-5. Open any camera application (for example the Windows Camera app, PotPlayer or VLC) and select 1920 x 1080 YUY2.
+3. Reconnect USB. The board enumerates as a USB camera.
+4. Open any camera application (for example the Windows Camera app, PotPlayer or VLC) and select 1920 x 1080 YUY2.
 
 ### Rebuild from source
 
-1. Open `clu33_uvc/u23_lifclu_nx33_prpl_bldr` in Propel Builder and generate the SoC.
-2. Build the firmware in Propel SDK (`clu33_uvc/software/RDFW_UVC`). Convert the binary to `sysmem0` memory initialisation.
-3. Open `clu33_uvc/clu33_uvc.rdf` in Radiant and run the full flow up to the bitstream.
+1. Extract `projects/CLU33_USB_REF.zip` to `C:\lscc\workspace\` (the project paths expect that location).
+2. Open `clu33_uvc/u23_lifclu_nx33_prpl_bldr` in Propel Builder and generate the SoC.
+3. Build the firmware in Propel SDK (`clu33_uvc/software/RDFW_UVC`). Convert the binary to `sysmem0` memory initialisation.
+4. Open `clu33_uvc/clu33_uvc.rdf` in Radiant and run the full flow up to the bitstream.
 
 ---
 
