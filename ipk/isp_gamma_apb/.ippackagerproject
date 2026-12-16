@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ippackgerproject version="1.0">
+    <filegroups>
+        <filegroup filetype="metadata"><file path="metadata.xml"/></filegroup>
+        <filegroup filetype="sub_metadata"><file path="bus_interface.xml"/><file path="memory_map.xml"/></filegroup>
+        <filegroup filetype="rtl"><file encryption="0" path="rtl/isp_gamma_apb.sv" type="systemverilog"/></filegroup>
+        <filegroup filetype="testbench"><file path="testbench/tb_top.sv" type="systemverilog"/></filegroup>
+        <filegroup filetype="driver">
+            <file path="driver/isp_gamma_apb.xml"/><file path="driver/isp_gamma_apb.c"/>
+            <file path="driver/isp_gamma_apb.h"/><file path="driver/isp_gamma_apb_regs.h"/>
+        </filegroup>
+        <filegroup filetype="doc"><file path="doc/introduction.html"/></filegroup>
+    </filegroups>
+</ippackgerproject>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>isp_logo_apb 1.0.0</title>
+<style>body{font-family:Arial,sans-serif;font-size:13px;margin:16px;max-width:980px}table{border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #999;padding:3px 8px;text-align:left;vertical-align:top}code,pre{font-size:12px}pre{background:#f4f4f4;padding:6px;overflow-x:auto}</style>
+</head>
+<body>
+<h2>isp_logo_apb 1.0.0 - Logo overlay</h2>
+
+<h3>1. Purpose</h3>
+<p>Static logo overlay on RGB888 video. A 256x42 bitmap with 2 bits per pixel is stored in block RAM
+(code 0 transparent, codes 1..3 colours from a programmable palette). The logo can be placed in any corner
+with an X/Y margin, mirrored left-right and turned upside down, and blended with an opacity of 0..256. For the
+right and bottom corners the block measures the size of the previous frame, so it works with any resolution
+without configuration.</p>
+
+<h3>2. Place in the ISP chain</h3>
+<p>IMX219 -&gt; MIPI RX -&gt; <b>rawfe</b> -&gt; <b>debayer</b> -&gt; <b>ccm</b> -&gt; <b>gamma</b> -&gt; <b>isp_logo_apb</b> -&gt; <b>csc</b> -&gt; UVC FIFO -&gt; USB</p>
+<p>All ISP blocks are APB slaves on one APB interconnect, configured by the RISC-V firmware. Reference design
+base address: <code>0x53400</code>.</p>
+
+<h3>3. Interfaces and ports</h3>
+<table>
+<tr><th>Port</th><th>Dir</th><th>Function</th></tr>
+<tr><td>PCLK, PRESETn</td><td>in</td><td>APB clock and active-low reset</td></tr>
+<tr><td>PSEL, PENABLE, PWRITE, PADDR[7:0], PWDATA[31:0]</td><td>in</td><td>APB_S0 slave, 256-byte window</td></tr>
+<tr><td>PRDATA[31:0], PREADY, PSLVERR</td><td>out</td><td>APB_S0: zero wait states, no error</td></tr>
+<tr><td>pix_clk, pix_rst_n</td><td>in</td><td>pixel clock and active-low pixel reset</td></tr>
+<tr><td>s_axis_tvalid, s_axis_tlast, s_axis_tuser[2:0]</td><td>in</td><td>input stream control</td></tr>
+<tr><td>s_axis_tdata[47:0]</td><td>in</td><td>{B1,G1,R1,B0,G0,R0}, 8 bits per colour, pixel 0 in the low half</td></tr>
+<tr><td>s_axis_tkeep[6:0], s_axis_tstrobe[6:0]</td><td>in</td><td>accepted, not used</td></tr>
+<tr><td>s_axis_tready</td><td>out</td><td>always 1</td></tr>
+<tr><td>m_axis_tvalid, m_axis_tlast, m_axis_tuser[2:0]</td><td>out</td><td>output stream control, delayed with the data</td></tr>
+<tr><td>m_axis_tdata[47:0]</td><td>out</td><td>{B1,G1,R1,B0,G0,R0}, 8 bits per colour, pixel 0 in the low half</td></tr>
+<tr><td>m_axis_tkeep[6:0], m_axis_tstrobe[6:0]</td><td>out</td><td>all ones</td></tr>
+</table>
+<p>Video interface: AXI4-Stream style, two pixels per beat. tuser = {eof, line valid, sof}; a beat carries a pixel pair when tvalid and tuser[1] are 1. The block never stalls the input (s_axis_tready is always 1) and adds a fixed latency. Register writes are taken over into the pixel clock domain at the next start of frame, so a frame never mixes two settings.</p>
+<p>Supported family: LIFCL (CrossLink-NX / CrossLinkU-NX), Propel 2026.1.</p>
+
+<h3>4. Register map (byte offsets)</h3>
+<table>
+<tr><th>Offset</th><th>Register</th><th>Access</th><th>Function</th></tr>
+<tr><td>0x00</td><td>VERSION</td><td>RO</td><td>0x00070000</td></tr>
+<tr><td>0x04</td><td>CTRL</td><td>RW</td><td>bit0 ENABLE, [2:1] corner (0 top left, 1 top right, 2 bottom left, 3 bottom right), bit3 MIRROR, bit4 FLIP; reset 1</td></tr>
+<tr><td>0x08</td><td>MARGIN</td><td>RW</td><td>[11:0] X pixels (even), [27:16] Y lines; reset 16 / 16</td></tr>
+<tr><td>0x0C / 0x10 / 0x14</td><td>COLOR1 / COLOR2 / COLOR3</td><td>RW</td><td>palette 0xRRGGBB; reset black, Lattice yellow 0xFFE01D, grey 0x3C3C3C</td></tr>
+<tr><td>0x18</td><td>ALPHA</td><td>RW</td><td>opacity 0..256 (256 = opaque); reset 256</td></tr>
+<tr><td>0x1C</td><td>SIZE</td><td>RO</td><td>{height 42, width 256}</td></tr>
+<tr><td>0x20</td><td>FRAME</td><td>RO</td><td>{lines, pixels} of the last frame</td></tr>
+</table>
+
+<h3>5. BSP driver (isp_logo_apb.h)</h3>
+<table>
+<tr><th>Function</th><th>Purpose</th></tr>
+<tr><td><code>isp_logo_apb_init(inst, base)</code></td><td>bind the instance to its base address</td></tr>
+<tr><td><code>isp_logo_apb_read / _write(inst, offset[, value])</code></td><td>raw register access</td></tr>
+<tr><td><code>isp_logo_apb_get_version(inst)</code></td><td>read VERSION</td></tr>
+<tr><td><code>isp_logo_apb_set(inst, enable, corner, mirror, flip)</code></td><td>position and orientation</td></tr>
+<tr><td><code>isp_logo_apb_set_margin(inst, x, y)</code></td><td>distance from the chosen corner</td></tr>
+<tr><td><code>isp_logo_apb_set_color(inst, n, rgb)</code></td><td>palette entry n = 1..3</td></tr>
+<tr><td><code>isp_logo_apb_set_alpha(inst, alpha)</code></td><td>opacity 0..256</td></tr>
+<tr><td><code>isp_logo_apb_get_size(inst, &amp;w, &amp;h)</code></td><td>bitmap size</td></tr>
+<tr><td><code>isp_logo_apb_get_frame(inst, &amp;px, &amp;lines)</code></td><td>measured frame size</td></tr>
+</table>
+<p>Register offsets and bit names are in <code>isp_logo_apb_regs.h</code>. The functions do not block (except where noted), use no interrupts and need no heap. Integer arithmetic only (RV32I).</p>
+
+<h3>6. Example</h3>
+<pre>#include &quot;isp_logo_apb.h&quot;
+static struct isp_logo_apb_instance logo;
+
+void logo_setup(void)
+{
+    isp_logo_apb_init(&amp;logo, 0x53400u);                  /* base in the CLU33 design */
+    isp_logo_apb_set(&amp;logo, 1, ISP_LOGO_CORNER_BL, 0, 0);/* on, bottom left, not mirrored */
+    isp_logo_apb_set_margin(&amp;logo, 32, 24);
+    isp_logo_apb_set_color(&amp;logo, 1, 0xFFFFFFu);         /* white text */
+    isp_logo_apb_set_alpha(&amp;logo, 192);                  /* 75 % opaque */
+}</pre>
+
+<h3>7. Known limits</h3>
+<ul>
+<li>The bitmap is fixed at synthesis (regenerate the RTL to change it).</li>
+<li>Settings are taken over at start of frame; the frame size for the right/bottom corners is the one of the previous frame.</li>
+</ul>
+
+<h3>8. Version history</h3>
+<table>
+<tr><th>Version</th><th>Change</th></tr>
+<tr><td>1.0.0</td><td>First release: 256x42 Lattice logo, four corners, mirror, flip, palette, alpha.</td></tr>
+</table>
+</body>
+</html>

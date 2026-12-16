@@ -1,0 +1,77 @@
+Radiant: C:\lscc\radiant\2026.1.1
+Sim:     oem  C:\lscc\radiant\2026.1.1\questasim\win64\qrun.exe
+Libs:    OEM precompiled pmi_work + ovi_*  (C:\lscc\radiant\2026.1.1\cae_library\simulation\libs)
+Reflib:  C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work
+Reflib:  C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl
+Filelist: .run_sim_f\filelist.f
+Top:      tb_top
+Timescale: 1ns/1ps
+Questa Lattice OEM Edition-64 qrun 2025.2 Utility 2025.05 May 31 2025
+Start time: 20:41:44 on Dec 13,2026
+qrun -mfcu=macro -sv -L work "+libext+.v+.sv" -l sim.log -reflib C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work -reflib C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl -vlog.options -timescale 1ns/1ps -end -vopt.options -suppress vopt-7033,vopt-14436 -end -vsim.options -suppress vsim-7033,vsim-8630,3009,3389,vsim-16213 -end -top tb_top -f .run_sim_f\filelist.f 
+** Note: (qrun-220) 'C:/lscc/radiant/2026.1.1/questasim/win64/../modelsim.ini' is used as the ini file.
+Creating library 'qrun.out/work'.
+Questa Lattice OEM Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+Start time: 20:41:44 on Dec 13,2026
+vlog -mfcu=macro -sv -L work "+libext+.v+.sv" -timescale 1ns/1ps -L C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work -L C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl ../rtl/isp_gamma_apb.sv tb_top.sv -work qrun.out/work -statslog qrun.out/stats_log -csession=incr 
+** Note: (vlog-220) 'C:/lscc/radiant/2026.1.1/questasim/win64/../modelsim.ini' is used as the ini file.
+-- Compiling module isp_gamma_apb
+-- Compiling module tb_top
+
+Top level modules:
+	tb_top
+End time: 20:41:45 on Dec 13,2026, Elapsed time: 0:00:01
+Errors: 0, Warnings: 0
+Questa Lattice OEM Edition-64 vopt 2025.2 Compiler 2025.05 May 31 2025
+Start time: 20:41:45 on Dec 13,2026
+vopt -mfcu=macro -L work "+libext+.v+.sv" -L C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work -L C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl tb_top -suppress vopt-7033,vopt-14436 -work qrun.out/work -statslog qrun.out/stats_log -csession=incr -o qrun_opt -csessionid=3 
+** Note: (vopt-220) 'C:/lscc/radiant/2026.1.1/questasim/win64/../modelsim.ini' is used as the ini file.
+
+Top level modules:
+	tb_top
+
+Analyzing design...
+-- Loading module tb_top
+-- Loading module isp_gamma_apb
+Optimizing 2 design-units (inlining 1/2 module instances):
+-- Inlining module isp_gamma_apb(fast)
+-- Optimizing module tb_top(fast)
+Optimized design name is qrun_opt
+End time: 20:41:47 on Dec 13,2026, Elapsed time: 0:00:02
+Errors: 0, Warnings: 0
+Reading pref.tcl
+
+# 2025.2
+
+# ** Note: (vsim-220) 'C:/lscc/radiant/2026.1.1/questasim/win64/../modelsim.ini' is used as the ini file.
+# vsim -L work -L C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work -L C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl -lib qrun.out/work -c -do "run -all; quit -f" -statslog qrun.out/stats_log qrun_opt -suppress vsim-7033,vsim-8630,3009,3389,vsim-16213 -appendlog -l sim.log 
+# Start time: 20:41:49 on Dec 13,2026
+# //  Questa Lattice OEM Edition-64
+# //  Version 2025.2 win64 May 31 2025
+# //
+# // Unpublished work. Copyright 2025 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_top(fast)
+# run -all
+# SCOREBOARD PASS: 158 beats, default sRGB, table writes, read-back, bypass, restore
+# ** Note: $finish    : tb_top.sv(138)
+#    Time: 24171 ns  Iteration: 1  Instance: /tb_top
+# End time: 20:41:49 on Dec 13,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+End time: 20:41:49 on Dec 13,2026, Elapsed time: 0:00:05
+*** Summary *********************************************
+    qrun: Errors:   0, Warnings:   0
+    vlog: Errors:   0, Warnings:   0
+    vopt: Errors:   0, Warnings:   0
+    vsim: Errors:   0, Warnings:   0
+  Totals: Errors:   0, Warnings:   0

@@ -1,0 +1,77 @@
+m255
+K4
+z2
+Z0 !s99 nomlopt
+!s11f vlog 2025.2 2025.05, May 31 2025
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z1 dC:/lscc/workspace/CLU33_USB_REF/Custom_IP/isp_gamma_apb/testbench
+visp_gamma_apb
+Z2 2../rtl/isp_gamma_apb.sv|tb_top.sv
+Z3 DXx6 sv_std 3 std 0 22 @5XbY]_OacJl=`ToSm<M^0
+Z4 !s110 1797190905
+!i10b 1
+!s100 ^=[mY7;_Zh]ZL:hYnE8IH0
+IDG1_MXAg9Z:<V5EZjQPZ43
+S1
+R1
+w1797190874
+8../rtl/isp_gamma_apb.sv
+F../rtl/isp_gamma_apb.sv
+!i122 0
+L0 25 417
+Z5 VDg1SIo80bB@j0V0VzS_@n1
+Z6 OL;L;2025.2;82
+r1
+!s85 0
+31
+Z7 !s108 1797190904.000000
+Z8 !s107 tb_top.sv|../rtl/isp_gamma_apb.sv|
+Z9 !s90 -mfcu=macro|-sv|-L|work|+libext+.v+.sv|-timescale|1ns/1ps|-L|C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work|-L|C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl|../rtl/isp_gamma_apb.sv|tb_top.sv|-work|qrun.out/work|-statslog|qrun.out/stats_log|-csession=incr|
+!i113 0
+Z10 o-mfcu=macro -sv -L work +libext+.v+.sv -timescale 1ns/1ps -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work} -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl} -work qrun.out/work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z11 tCvgOpt 0 defaultOptions 1085333592
+Tqrun_opt
+!i145 1
+!i144 0
+!s110 1797190906
+V33G<R6Xn^VO[Y8^TU@DAm3
+04 6 4 work tb_top fast 0
+R0
+!s12f OEM25U2 
+!s12b OEM100
+!s124 OEM100
+!s135 nogc
+o-mfcu=macro -L work +libext+.v+.sv -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work} -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl} -suppress vopt-7033,vopt-14436 -work qrun.out/work
+tCvgOpt 0 defaultOptions 1107585188
+nqrun_opt
+OL;O;2025.2;82
+vtb_top
+R2
+R3
+R4
+!i10b 1
+!s100 6Zj`_[:@WZ`@WXcj1aG]<2
+IjS?0Y^35H3^PmHHF5z`G]3
+S1
+R1
+w1797190902
+8tb_top.sv
+Ftb_top.sv
+!i122 0
+L0 4 137
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11

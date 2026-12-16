@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>isp_rawfe_apb 1.0.0</title>
+<style>body{font-family:Arial,sans-serif;font-size:13px;margin:16px;max-width:980px}table{border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #999;padding:3px 8px;text-align:left;vertical-align:top}code,pre{font-size:12px}pre{background:#f4f4f4;padding:6px;overflow-x:auto}</style>
+</head>
+<body>
+<h2>isp_rawfe_apb 1.0.0 - RAW front end</h2>
+
+<h3>1. Purpose</h3>
+<p>RAW10 Bayer front end for the ISP chain. It subtracts the black level, applies a digital gain and
+the white balance gains per Bayer colour, and reduces RAW10 to 8-bit Bayer for the debayer. It also collects
+per-frame colour statistics (R, G and B sums and the pixel count) and can run a grey-world white balance
+in hardware: when AWB AUTO is set, the gains for the next frame are computed from the statistics of the
+previous frame, with no CPU load. In manual mode the CPU writes the gains.</p>
+
+<h3>2. Place in the ISP chain</h3>
+<p>IMX219 -&gt; MIPI RX -&gt; <b>isp_rawfe_apb</b> -&gt; <b>debayer</b> -&gt; <b>ccm</b> -&gt; <b>gamma</b> -&gt; <b>logo</b> -&gt; <b>csc</b> -&gt; UVC FIFO -&gt; USB</p>
+<p>All ISP blocks are APB slaves on one APB interconnect, configured by the RISC-V firmware. Reference design
+base address: <code>0x52C00</code>.</p>
+
+<h3>3. Interfaces and ports</h3>
+<table>
+<tr><th>Port</th><th>Dir</th><th>Function</th></tr>
+<tr><td>PCLK, PRESETn</td><td>in</td><td>APB clock and active-low reset</td></tr>
+<tr><td>PSEL, PENABLE, PWRITE, PADDR[7:0], PWDATA[31:0]</td><td>in</td><td>APB_S0 slave, 256-byte window</td></tr>
+<tr><td>PRDATA[31:0], PREADY, PSLVERR</td><td>out</td><td>APB_S0: zero wait states, no error</td></tr>
+<tr><td>pix_clk, pix_rst_n</td><td>in</td><td>pixel clock and active-low pixel reset</td></tr>
+<tr><td>s_axis_tvalid, s_axis_tlast, s_axis_tuser[2:0]</td><td>in</td><td>input stream control</td></tr>
+<tr><td>s_axis_tdata[19:0]</td><td>in</td><td>two RAW10 Bayer samples per beat</td></tr>
+<tr><td>s_axis_tready</td><td>out</td><td>always 1</td></tr>
+<tr><td>m_axis_tvalid, m_axis_tlast, m_axis_tuser[2:0]</td><td>out</td><td>output stream control, delayed with the data</td></tr>
+<tr><td>m_axis_tdata[15:0]</td><td>out</td><td>two 8-bit Bayer samples per beat</td></tr>
+</table>
+<p>Video interface: AXI4-Stream style, two pixels per beat. tuser = {eof, line valid, sof}; a beat carries a pixel pair when tvalid and tuser[1] are 1. The block never stalls the input (s_axis_tready is always 1) and adds a fixed latency. Register writes are taken over into the pixel clock domain at the next start of frame, so a frame never mixes two settings.</p>
+<p>Parameters:</p>
+<table>
+<tr><th>Parameter</th><th>Default</th><th>Function</th></tr>
+<tr><td>DEFAULT_PATTERN</td><td>2</td><td>Bayer order after reset (0 RGGB, 1 GRBG, 2 GBRG, 3 BGGR)</td></tr>
+<tr><td>DEFAULT_BLACK</td><td>64</td><td>black level after reset, RAW10 codes</td></tr>
+<tr><td>GAIN_MIN / GAIN_MAX</td><td>256 / 4095</td><td>limits of the hardware AWB gains, Q2.10</td></tr>
+</table>
+<p>Supported family: LIFCL (CrossLink-NX / CrossLinkU-NX), Propel 2026.1.</p>
+
+<h3>4. Register map (byte offsets)</h3>
+<table>
+<tr><th>Offset</th><th>Register</th><th>Access</th><th>Function</th></tr>
+<tr><td>0x00</td><td>VERSION</td><td>RO</td><td>0x00040000</td></tr>
+<tr><td>0x04</td><td>CTRL</td><td>RW</td><td>bit0 ENABLE (0 = bypass: RAW10 &gt;&gt; 2), bit1 AWB AUTO (hardware grey world); reset 3</td></tr>
+<tr><td>0x08</td><td>PATTERN</td><td>RW</td><td>Bayer order 0 RGGB, 1 GRBG, 2 GBRG, 3 BGGR; must match the sensor orientation</td></tr>
+<tr><td>0x0C</td><td>BLACK</td><td>RW</td><td>black level, RAW10 codes</td></tr>
+<tr><td>0x10</td><td>DGAIN</td><td>RW</td><td>digital gain Q4.8, 256 = 1.0</td></tr>
+<tr><td>0x14 / 0x18 / 0x1C</td><td>WB_R / WB_G / WB_B</td><td>RW</td><td>manual white balance gains Q2.10, 1024 = 1.0</td></tr>
+<tr><td>0x20</td><td>STATUS</td><td>RO</td><td>[15:0] number of frames with complete statistics</td></tr>
+<tr><td>0x24 / 0x28 / 0x2C</td><td>SUM_R / SUM_G / SUM_B</td><td>RO</td><td>colour sums after black level, last frame</td></tr>
+<tr><td>0x30</td><td>PIXCNT</td><td>RO</td><td>active pixels of the last frame (R:G:B = 1:2:1)</td></tr>
+<tr><td>0x34 / 0x38 / 0x3C</td><td>CUR_R / CUR_G / CUR_B</td><td>RO</td><td>white balance gains applied to the last frame (manual or hardware)</td></tr>
+</table>
+
+<h3>5. BSP driver (isp_rawfe_apb.h)</h3>
+<table>
+<tr><th>Function</th><th>Purpose</th></tr>
+<tr><td><code>isp_rawfe_apb_init(inst, base)</code></td><td>bind the instance to its base address</td></tr>
+<tr><td><code>isp_rawfe_apb_read / _write(inst, offset[, value])</code></td><td>raw register access</td></tr>
+<tr><td><code>isp_rawfe_apb_get_version(inst)</code></td><td>read VERSION</td></tr>
+<tr><td><code>isp_rawfe_apb_set_mode(inst, enable, awb_auto)</code></td><td>enable the block; select hardware AWB (1) or manual gains (0)</td></tr>
+<tr><td><code>isp_rawfe_apb_set_pattern(inst, pattern)</code></td><td>Bayer order, 0..3</td></tr>
+<tr><td><code>isp_rawfe_apb_set_black(inst, black)</code></td><td>black level, RAW10 codes</td></tr>
+<tr><td><code>isp_rawfe_apb_set_dgain / _get_dgain(inst[, dgain])</code></td><td>digital gain, Q4.8</td></tr>
+<tr><td><code>isp_rawfe_apb_set_wb(inst, r, g, b)</code></td><td>manual white balance gains, Q2.10</td></tr>
+<tr><td><code>isp_rawfe_apb_get_frames(inst)</code></td><td>statistics frame counter</td></tr>
+<tr><td><code>isp_rawfe_apb_get_stats(inst, &amp;stats)</code></td><td>sums, pixel count and applied gains in one call</td></tr>
+</table>
+<p>Register offsets and bit names are in <code>isp_rawfe_apb_regs.h</code>. The functions do not block (except where noted), use no interrupts and need no heap. Integer arithmetic only (RV32I).</p>
+
+<h3>6. Example</h3>
+<pre>#include &quot;isp_rawfe_apb.h&quot;
+static struct isp_rawfe_apb_instance fe;
+
+void rawfe_setup(void)
+{
+    isp_rawfe_apb_init(&amp;fe, ISP_RAWFE_BASE_ADDR);       /* 0x52C00 in the CLU33 design */
+    isp_rawfe_apb_set_pattern(&amp;fe, 3);                  /* BGGR: IMX219 with H mirror + V flip */
+    isp_rawfe_apb_set_black(&amp;fe, 64);
+    isp_rawfe_apb_set_dgain(&amp;fe, ISP_RAWFE_DGAIN_ONE);  /* 1.0 */
+    isp_rawfe_apb_set_mode(&amp;fe, 1, 1);                  /* enable, hardware AWB */
+}
+
+void rawfe_print_gains(void)
+{
+    struct isp_rawfe_stats s;
+    isp_rawfe_apb_get_stats(&amp;fe, &amp;s);
+    printf(&quot;AWB gains R %lu G %lu B %lu (x1024)\r\n&quot;, s.wb[0], s.wb[1], s.wb[2]);
+}</pre>
+
+<h3>7. Known limits</h3>
+<ul>
+<li>Grey-world AWB only; a scene dominated by one colour shifts the balance.</li>
+<li>The Bayer order must be changed together with the sensor orientation (register 0x0172 on IMX219) and the debayer pattern.</li>
+</ul>
+
+<h3>8. Version history</h3>
+<table>
+<tr><th>Version</th><th>Change</th></tr>
+<tr><td>1.0.0</td><td>First release: black level, digital gain, WB gains, statistics, hardware AWB. Row parity taken from the active line run.</td></tr>
+</table>
+</body>
+</html>

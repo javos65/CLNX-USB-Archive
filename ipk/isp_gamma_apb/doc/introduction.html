@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>isp_gamma_apb 1.0.0</title>
+<style>body{font-family:Arial,sans-serif;font-size:13px;margin:16px;max-width:980px}table{border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #999;padding:3px 8px;text-align:left;vertical-align:top}code,pre{font-size:12px}pre{background:#f4f4f4;padding:6px;overflow-x:auto}</style>
+</head>
+<body>
+<h2>isp_gamma_apb 1.0.0 - Gamma (per-colour LUT)</h2>
+
+<h3>1. Purpose</h3>
+<p>Gamma correction with three independent 256-entry lookup tables, one for each of R, G and B.
+After reset the tables hold the sRGB curve. The CPU can load any curve per colour, read entries back, or
+restore the sRGB curve with one register write. The tables are in block RAM and can be changed while video
+runs.</p>
+
+<h3>2. Place in the ISP chain</h3>
+<p>IMX219 -&gt; MIPI RX -&gt; <b>rawfe</b> -&gt; <b>debayer</b> -&gt; <b>ccm</b> -&gt; <b>isp_gamma_apb</b> -&gt; <b>logo</b> -&gt; <b>csc</b> -&gt; UVC FIFO -&gt; USB</p>
+<p>All ISP blocks are APB slaves on one APB interconnect, configured by the RISC-V firmware. Reference design
+base address: <code>0x52800</code>.</p>
+
+<h3>3. Interfaces and ports</h3>
+<table>
+<tr><th>Port</th><th>Dir</th><th>Function</th></tr>
+<tr><td>PCLK, PRESETn</td><td>in</td><td>APB clock and active-low reset</td></tr>
+<tr><td>PSEL, PENABLE, PWRITE, PADDR[7:0], PWDATA[31:0]</td><td>in</td><td>APB_S0 slave, 256-byte window</td></tr>
+<tr><td>PRDATA[31:0], PREADY, PSLVERR</td><td>out</td><td>APB_S0: zero wait states, no error</td></tr>
+<tr><td>pix_clk, pix_rst_n</td><td>in</td><td>pixel clock and active-low pixel reset</td></tr>
+<tr><td>s_axis_tvalid, s_axis_tlast, s_axis_tuser[2:0]</td><td>in</td><td>input stream control</td></tr>
+<tr><td>s_axis_tdata[47:0]</td><td>in</td><td>{B1,G1,R1,B0,G0,R0}, 8 bits per colour, pixel 0 in the low half</td></tr>
+<tr><td>s_axis_tkeep[6:0], s_axis_tstrobe[6:0]</td><td>in</td><td>accepted, not used</td></tr>
+<tr><td>s_axis_tready</td><td>out</td><td>always 1</td></tr>
+<tr><td>m_axis_tvalid, m_axis_tlast, m_axis_tuser[2:0]</td><td>out</td><td>output stream control, delayed with the data</td></tr>
+<tr><td>m_axis_tdata[47:0]</td><td>out</td><td>{B1,G1,R1,B0,G0,R0}, 8 bits per colour, pixel 0 in the low half</td></tr>
+<tr><td>m_axis_tkeep[6:0], m_axis_tstrobe[6:0]</td><td>out</td><td>all ones</td></tr>
+</table>
+<p>Video interface: AXI4-Stream style, two pixels per beat. tuser = {eof, line valid, sof}; a beat carries a pixel pair when tvalid and tuser[1] are 1. The block never stalls the input (s_axis_tready is always 1) and adds a fixed latency. Register writes are taken over into the pixel clock domain at the next start of frame, so a frame never mixes two settings.</p>
+<p>Supported family: LIFCL (CrossLink-NX / CrossLinkU-NX), Propel 2026.1.</p>
+
+<h3>4. Register map (byte offsets)</h3>
+<table>
+<tr><th>Offset</th><th>Register</th><th>Access</th><th>Function</th></tr>
+<tr><td>0x00</td><td>VERSION</td><td>RO</td><td>0x00050000</td></tr>
+<tr><td>0x04</td><td>CTRL</td><td>RW</td><td>bit0 ENABLE (0 = pass-through), bit8 BUSY (RO, sRGB restore running); reset 1</td></tr>
+<tr><td>0x08</td><td>LUT_SEL</td><td>RW</td><td>table for LUT_DATA: 0 R, 1 G, 2 B, 3 all three</td></tr>
+<tr><td>0x0C</td><td>LUT_INDEX</td><td>RW</td><td>entry 0..255 for LUT_DATA</td></tr>
+<tr><td>0x10</td><td>LUT_DATA</td><td>RW</td><td>write: entry value, index auto-increments; read: entry of the selected table</td></tr>
+<tr><td>0x14</td><td>RESTORE</td><td>WO</td><td>write 1: reload the sRGB curve into all tables</td></tr>
+</table>
+
+<h3>5. BSP driver (isp_gamma_apb.h)</h3>
+<table>
+<tr><th>Function</th><th>Purpose</th></tr>
+<tr><td><code>isp_gamma_apb_init(inst, base)</code></td><td>bind the instance to its base address</td></tr>
+<tr><td><code>isp_gamma_apb_read / _write(inst, offset[, value])</code></td><td>raw register access</td></tr>
+<tr><td><code>isp_gamma_apb_get_version(inst)</code></td><td>read VERSION</td></tr>
+<tr><td><code>isp_gamma_apb_enable(inst, enable)</code></td><td>enable or pass-through</td></tr>
+<tr><td><code>isp_gamma_apb_busy(inst)</code></td><td>1 while a restore runs</td></tr>
+<tr><td><code>isp_gamma_apb_load_table(inst, sel, table[256])</code></td><td>load one colour (sel 0..2) or all (3)</td></tr>
+<tr><td><code>isp_gamma_apb_read_entry(inst, sel, index)</code></td><td>read one entry back</td></tr>
+<tr><td><code>isp_gamma_apb_restore_srgb(inst)</code></td><td>back to the sRGB curve</td></tr>
+</table>
+<p>Register offsets and bit names are in <code>isp_gamma_apb_regs.h</code>. The functions do not block (except where noted), use no interrupts and need no heap. Integer arithmetic only (RV32I).</p>
+
+<h3>6. Example</h3>
+<pre>#include &quot;isp_gamma_apb.h&quot;
+static struct isp_gamma_apb_instance gam;
+static uint8_t lin[256];
+
+void gamma_setup(void)
+{
+    isp_gamma_apb_init(&amp;gam, ISP_GAMMA_BASE_ADDR);      /* 0x52800 in the CLU33 design */
+    isp_gamma_apb_restore_srgb(&amp;gam);
+    while (isp_gamma_apb_busy(&amp;gam)) { }
+    for (int i = 0; i &lt; 256; i++) lin[i] = (uint8_t)i;  /* linear curve for blue only */
+    isp_gamma_apb_load_table(&amp;gam, ISP_GAMMA_SEL_B, lin);
+    isp_gamma_apb_enable(&amp;gam, 1);
+}</pre>
+
+<h3>7. Known limits</h3>
+<ul>
+<li>8-bit in, 8-bit out per colour.</li>
+<li>Wait for BUSY = 0 after RESTORE before loading a table.</li>
+</ul>
+
+<h3>8. Version history</h3>
+<table>
+<tr><th>Version</th><th>Change</th></tr>
+<tr><td>1.0.0</td><td>First release: three independent tables, read-back, sRGB restore.</td></tr>
+</table>
+</body>
+</html>

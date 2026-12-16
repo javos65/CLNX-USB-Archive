@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>isp_csc_apb 1.0.0</title>
+<style>body{font-family:Arial,sans-serif;font-size:13px;margin:16px;max-width:980px}table{border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #999;padding:3px 8px;text-align:left;vertical-align:top}code,pre{font-size:12px}pre{background:#f4f4f4;padding:6px;overflow-x:auto}</style>
+</head>
+<body>
+<h2>isp_csc_apb 1.0.0 - Colour space converter</h2>
+
+<h3>1. Purpose</h3>
+<p>Converts RGB888 into YUV 4:2:2 packed as YUY2, the format UVC hosts expect. The 3x3 matrix and the
+offsets are programmable (signed Q2.10); presets for BT.601 and BT.709, limited and full range, are in the
+driver. Chroma is taken from the average of the two pixels of each pair, or from the first pixel. U and V can
+be swapped for hosts that expect YVYU.</p>
+
+<h3>2. Place in the ISP chain</h3>
+<p>IMX219 -&gt; MIPI RX -&gt; <b>rawfe</b> -&gt; <b>debayer</b> -&gt; <b>ccm</b> -&gt; <b>gamma</b> -&gt; <b>logo</b> -&gt; <b>isp_csc_apb</b> -&gt; UVC FIFO -&gt; USB</p>
+<p>All ISP blocks are APB slaves on one APB interconnect, configured by the RISC-V firmware. Reference design
+base address: <code>0x53000</code>.</p>
+
+<h3>3. Interfaces and ports</h3>
+<table>
+<tr><th>Port</th><th>Dir</th><th>Function</th></tr>
+<tr><td>PCLK, PRESETn</td><td>in</td><td>APB clock and active-low reset</td></tr>
+<tr><td>PSEL, PENABLE, PWRITE, PADDR[7:0], PWDATA[31:0]</td><td>in</td><td>APB_S0 slave, 256-byte window</td></tr>
+<tr><td>PRDATA[31:0], PREADY, PSLVERR</td><td>out</td><td>APB_S0: zero wait states, no error</td></tr>
+<tr><td>pix_clk, pix_rst_n</td><td>in</td><td>pixel clock and active-low pixel reset</td></tr>
+<tr><td>s_axis_tvalid, s_axis_tlast, s_axis_tuser[2:0]</td><td>in</td><td>input stream control</td></tr>
+<tr><td>s_axis_tdata[47:0]</td><td>in</td><td>{B1,G1,R1,B0,G0,R0}, 8 bits per colour, pixel 0 in the low half</td></tr>
+<tr><td>s_axis_tkeep[6:0], s_axis_tstrobe[6:0]</td><td>in</td><td>accepted, not used</td></tr>
+<tr><td>s_axis_tready</td><td>out</td><td>always 1</td></tr>
+<tr><td>m_axis_tvalid, m_axis_tlast, m_axis_tuser[2:0]</td><td>out</td><td>output stream control, delayed with the data</td></tr>
+<tr><td>m_axis_tdata[31:0]</td><td>out</td><td>YUY2: {V, Y1, U, Y0}, one pixel pair per beat</td></tr>
+<tr><td>m_axis_tkeep[6:0], m_axis_tstrobe[6:0]</td><td>out</td><td>all ones</td></tr>
+</table>
+<p>Video interface: AXI4-Stream style, two pixels per beat. tuser = {eof, line valid, sof}; a beat carries a pixel pair when tvalid and tuser[1] are 1. The block never stalls the input (s_axis_tready is always 1) and adds a fixed latency. Register writes are taken over into the pixel clock domain at the next start of frame, so a frame never mixes two settings.</p>
+<p>Supported family: LIFCL (CrossLink-NX / CrossLinkU-NX), Propel 2026.1.</p>
+
+<h3>4. Register map (byte offsets)</h3>
+<table>
+<tr><th>Offset</th><th>Register</th><th>Access</th><th>Function</th></tr>
+<tr><td>0x00</td><td>VERSION</td><td>RO</td><td>0x00060000</td></tr>
+<tr><td>0x04</td><td>CTRL</td><td>RW</td><td>bit0 ENABLE (0 = grey test output), bit1 AVG chroma of the pair, bit2 SWAP_UV; reset 3</td></tr>
+<tr><td>0x08 .. 0x10</td><td>CY0 .. CY2</td><td>RW</td><td>Y coefficients for R, G, B, signed Q2.10</td></tr>
+<tr><td>0x14 .. 0x1C</td><td>CU0 .. CU2</td><td>RW</td><td>U (Cb) coefficients</td></tr>
+<tr><td>0x20 .. 0x28</td><td>CV0 .. CV2</td><td>RW</td><td>V (Cr) coefficients</td></tr>
+<tr><td>0x2C / 0x30 / 0x34</td><td>OFF_Y / OFF_U / OFF_V</td><td>RW</td><td>signed 9-bit offsets; reset 16 / 128 / 128</td></tr>
+<tr><td>0x38</td><td>FRAMES</td><td>RO</td><td>[15:0] frames converted</td></tr>
+</table>
+
+<h3>5. BSP driver (isp_csc_apb.h)</h3>
+<table>
+<tr><th>Function</th><th>Purpose</th></tr>
+<tr><td><code>isp_csc_apb_init(inst, base)</code></td><td>bind the instance to its base address</td></tr>
+<tr><td><code>isp_csc_apb_read / _write(inst, offset[, value])</code></td><td>raw register access</td></tr>
+<tr><td><code>isp_csc_apb_get_version(inst)</code></td><td>read VERSION</td></tr>
+<tr><td><code>isp_csc_apb_set_mode(inst, enable, avg, swap_uv)</code></td><td>control bits</td></tr>
+<tr><td><code>isp_csc_apb_set_standard(inst, ISP_CSC_BT601_LIMITED .. ISP_CSC_BT709_FULL)</code></td><td>load a preset matrix</td></tr>
+<tr><td><code>isp_csc_apb_set_matrix / _get_matrix(inst, &amp;m)</code></td><td>custom matrix (struct isp_csc_matrix)</td></tr>
+<tr><td><code>isp_csc_apb_get_frames(inst)</code></td><td>frame counter</td></tr>
+</table>
+<p>Register offsets and bit names are in <code>isp_csc_apb_regs.h</code>. The functions do not block (except where noted), use no interrupts and need no heap. Integer arithmetic only (RV32I).</p>
+
+<h3>6. Example</h3>
+<pre>#include &quot;isp_csc_apb.h&quot;
+static struct isp_csc_apb_instance csc;
+
+void csc_setup(void)
+{
+    isp_csc_apb_init(&amp;csc, ISP_CSC_BASE_ADDR);          /* 0x53000 in the CLU33 design */
+    isp_csc_apb_set_standard(&amp;csc, ISP_CSC_BT601_LIMITED);
+    isp_csc_apb_set_mode(&amp;csc, 1, 1, 0);                /* enable, average chroma, no swap */
+}</pre>
+
+<h3>7. Known limits</h3>
+<ul>
+<li>Output is 4:2:2 only.</li>
+<li>Coefficients range about -2.0 .. +2.0.</li>
+</ul>
+
+<h3>8. Version history</h3>
+<table>
+<tr><th>Version</th><th>Change</th></tr>
+<tr><td>1.0.0</td><td>First release: programmable matrix, BT.601/BT.709 presets, YUY2 output.</td></tr>
+</table>
+</body>
+</html>

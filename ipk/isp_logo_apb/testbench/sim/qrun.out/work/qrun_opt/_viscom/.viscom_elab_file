@@ -1,0 +1,1 @@
+C:/lscc/radiant/2026.1.1/questasim/win64/VisualizerRls/bin/viscom.exe -nolock -quiet -jmem_size 3145728 -mfcu=macro -L work +libext+.v+.sv -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work} -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl} tb_top -suppress vopt-7033,vopt-14436 -work qrun.out/work -o qrun_opt

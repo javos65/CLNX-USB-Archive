@@ -1,0 +1,5 @@
+1 8 isp_lbuf 4 fast 81 C:/lscc/workspace/CLU33_USB_REF/Custom_IP/isp_debayer_apb/testbench/qrun.out/work 0 0 0 0 59 0
+1 15 isp_demosaic_px 4 fast 81 C:/lscc/workspace/CLU33_USB_REF/Custom_IP/isp_debayer_apb/testbench/qrun.out/work 0 0 0 0 246 0
+1 16 isp_debayer_core 4 fast 81 C:/lscc/workspace/CLU33_USB_REF/Custom_IP/isp_debayer_apb/testbench/qrun.out/work 0 0 131072 0 1254 0
+1 15 isp_debayer_apb 4 fast 81 C:/lscc/workspace/CLU33_USB_REF/Custom_IP/isp_debayer_apb/testbench/qrun.out/work 0 0 131072 0 1587 0
+1 6 tb_top 4 fast 81 C:/lscc/workspace/CLU33_USB_REF/Custom_IP/isp_debayer_apb/testbench/qrun.out/work 0 0 262144 0 2520 0

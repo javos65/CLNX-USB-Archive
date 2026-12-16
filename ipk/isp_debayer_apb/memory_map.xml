@@ -1,0 +1,105 @@
+<lsccip:memoryMaps xmlns:lsccip="http://www.latticesemi.com/XMLSchema/Radiant/ip">
+    <lsccip:memoryMap>
+        <lsccip:name>apb_isp_debayer_apb</lsccip:name>
+        <lsccip:displayName>apb_isp_debayer_apb</lsccip:displayName>
+        <lsccip:description>RAW to RGB888 debayer registers</lsccip:description>
+        <lsccip:addressBlock>
+            <lsccip:name>ISP_DEBAYER_APBRegisters</lsccip:name>
+            <lsccip:displayName>ISP_DEBAYER_APBRegisters</lsccip:displayName>
+            <lsccip:description>RAW to RGB888 debayer registers</lsccip:description>
+            <lsccip:baseAddress>0</lsccip:baseAddress>
+            <lsccip:range>64</lsccip:range>
+            <lsccip:width>32</lsccip:width>
+            <lsccip:register>
+                <lsccip:name>VERSION</lsccip:name>
+                <lsccip:displayName>VERSION</lsccip:displayName>
+                <lsccip:description>Version 0x00010000</lsccip:description>
+                <lsccip:addressOffset>0x0</lsccip:addressOffset>
+                <lsccip:size>32</lsccip:size>
+                <lsccip:volatile>false</lsccip:volatile>
+                <lsccip:access>read-only</lsccip:access>
+                <lsccip:field>
+                    <lsccip:name>VERSION</lsccip:name>
+                    <lsccip:displayName>VERSION</lsccip:displayName>
+                    <lsccip:description>Version 0x00010000</lsccip:description>
+                    <lsccip:bitOffset>0</lsccip:bitOffset>
+                    <lsccip:bitWidth>32</lsccip:bitWidth>
+                    <lsccip:volatile>false</lsccip:volatile>
+                    <lsccip:access>read-only</lsccip:access>
+                </lsccip:field>
+            </lsccip:register>
+            <lsccip:register>
+                <lsccip:name>CTRL</lsccip:name>
+                <lsccip:displayName>CTRL</lsccip:displayName>
+                <lsccip:description>bit0 ENABLE: 1 bilinear debayer, 0 raw value replicated to RGB (reset 1)</lsccip:description>
+                <lsccip:addressOffset>0x4</lsccip:addressOffset>
+                <lsccip:size>32</lsccip:size>
+                <lsccip:volatile>false</lsccip:volatile>
+                <lsccip:access>read-write</lsccip:access>
+                <lsccip:field>
+                    <lsccip:name>CTRL</lsccip:name>
+                    <lsccip:displayName>CTRL</lsccip:displayName>
+                    <lsccip:description>bit0 ENABLE: 1 bilinear debayer, 0 raw value replicated to RGB (reset 1)</lsccip:description>
+                    <lsccip:bitOffset>0</lsccip:bitOffset>
+                    <lsccip:bitWidth>32</lsccip:bitWidth>
+                    <lsccip:volatile>false</lsccip:volatile>
+                    <lsccip:access>read-write</lsccip:access>
+                </lsccip:field>
+            </lsccip:register>
+            <lsccip:register>
+                <lsccip:name>PATTERN</lsccip:name>
+                <lsccip:displayName>PATTERN</lsccip:displayName>
+                <lsccip:description>bits1:0 colour of the top-left pixel: 0 RGGB, 1 GRBG, 2 GBRG, 3 BGGR (applied at next frame start)</lsccip:description>
+                <lsccip:addressOffset>0x8</lsccip:addressOffset>
+                <lsccip:size>32</lsccip:size>
+                <lsccip:volatile>false</lsccip:volatile>
+                <lsccip:access>read-write</lsccip:access>
+                <lsccip:field>
+                    <lsccip:name>PATTERN</lsccip:name>
+                    <lsccip:displayName>PATTERN</lsccip:displayName>
+                    <lsccip:description>bits1:0 colour of the top-left pixel: 0 RGGB, 1 GRBG, 2 GBRG, 3 BGGR (applied at next frame start)</lsccip:description>
+                    <lsccip:bitOffset>0</lsccip:bitOffset>
+                    <lsccip:bitWidth>32</lsccip:bitWidth>
+                    <lsccip:volatile>false</lsccip:volatile>
+                    <lsccip:access>read-write</lsccip:access>
+                </lsccip:field>
+            </lsccip:register>
+            <lsccip:register>
+                <lsccip:name>STATUS</lsccip:name>
+                <lsccip:displayName>STATUS</lsccip:displayName>
+                <lsccip:description>bits15:0 frame counter, bit16 line buffer overflow</lsccip:description>
+                <lsccip:addressOffset>0xC</lsccip:addressOffset>
+                <lsccip:size>32</lsccip:size>
+                <lsccip:volatile>false</lsccip:volatile>
+                <lsccip:access>read-only</lsccip:access>
+                <lsccip:field>
+                    <lsccip:name>STATUS</lsccip:name>
+                    <lsccip:displayName>STATUS</lsccip:displayName>
+                    <lsccip:description>bits15:0 frame counter, bit16 line buffer overflow</lsccip:description>
+                    <lsccip:bitOffset>0</lsccip:bitOffset>
+                    <lsccip:bitWidth>32</lsccip:bitWidth>
+                    <lsccip:volatile>false</lsccip:volatile>
+                    <lsccip:access>read-only</lsccip:access>
+                </lsccip:field>
+            </lsccip:register>
+            <lsccip:register>
+                <lsccip:name>WIDTH</lsccip:name>
+                <lsccip:displayName>WIDTH</lsccip:displayName>
+                <lsccip:description>bits15:0 pixel pairs measured per line (width/2)</lsccip:description>
+                <lsccip:addressOffset>0x10</lsccip:addressOffset>
+                <lsccip:size>32</lsccip:size>
+                <lsccip:volatile>false</lsccip:volatile>
+                <lsccip:access>read-only</lsccip:access>
+                <lsccip:field>
+                    <lsccip:name>WIDTH</lsccip:name>
+                    <lsccip:displayName>WIDTH</lsccip:displayName>
+                    <lsccip:description>bits15:0 pixel pairs measured per line (width/2)</lsccip:description>
+                    <lsccip:bitOffset>0</lsccip:bitOffset>
+                    <lsccip:bitWidth>32</lsccip:bitWidth>
+                    <lsccip:volatile>false</lsccip:volatile>
+                    <lsccip:access>read-only</lsccip:access>
+                </lsccip:field>
+            </lsccip:register>
+        </lsccip:addressBlock>
+    </lsccip:memoryMap>
+</lsccip:memoryMaps>

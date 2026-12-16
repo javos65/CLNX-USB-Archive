@@ -1,0 +1,152 @@
+m255
+K4
+z2
+Z0 !s99 nomlopt
+!s11f vlog 2025.2 2025.05, May 31 2025
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z1 dC:/lscc/workspace/CLU33_USB_REF/Custom_IP/isp_debayer_apb/testbench
+visp_debayer_apb
+Z2 2../rtl/isp_demosaic_px.sv|../rtl/isp_lbuf.sv|../rtl/isp_debayer_core.sv|../rtl/isp_debayer_apb.sv|tb_top.sv
+Z3 DXx6 sv_std 3 std 0 22 @5XbY]_OacJl=`ToSm<M^0
+Z4 !s110 1797115506
+!i10b 1
+!s100 @E@Q^QKZ<`0f7X9SDDXJo0
+I[BLS@f2Nanlm7^R9=;`:e0
+S1
+R1
+Z5 w1797115458
+8../rtl/isp_debayer_apb.sv
+F../rtl/isp_debayer_apb.sv
+!i122 0
+L0 19 140
+Z6 VDg1SIo80bB@j0V0VzS_@n1
+Z7 OL;L;2025.2;82
+r1
+!s85 0
+31
+Z8 !s108 1797115506.000000
+Z9 !s107 tb_top.sv|../rtl/isp_debayer_apb.sv|../rtl/isp_debayer_core.sv|../rtl/isp_lbuf.sv|../rtl/isp_demosaic_px.sv|
+Z10 !s90 -mfcu=macro|-sv|-L|work|+libext+.v+.sv|-timescale|1ns/1ps|-L|C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work|-L|C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl|../rtl/isp_demosaic_px.sv|../rtl/isp_lbuf.sv|../rtl/isp_debayer_core.sv|../rtl/isp_debayer_apb.sv|tb_top.sv|-work|qrun.out/work|-statslog|qrun.out/stats_log|-csession=incr|
+!i113 0
+Z11 o-mfcu=macro -sv -L work +libext+.v+.sv -timescale 1ns/1ps -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work} -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl} -work qrun.out/work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z12 tCvgOpt 0 defaultOptions 1085333592
+visp_debayer_core
+R2
+R3
+R4
+!i10b 1
+!s100 ?I8jzAg2HPcYCoLeKh`K92
+IUk3]ZYh8dbU@DMAo5S@^60
+S1
+R1
+R5
+8../rtl/isp_debayer_core.sv
+F../rtl/isp_debayer_core.sv
+!i122 0
+L0 20 227
+R6
+R7
+r1
+!s85 0
+31
+R8
+R9
+R10
+!i113 0
+R11
+R12
+visp_demosaic_px
+R2
+R3
+R4
+!i10b 1
+!s100 Nz22H2VmaUXd0:fa_4XJ80
+I^Ko^nRSmzM^=]U4Z[]Ifo0
+S1
+R1
+Z13 w1797115505
+8../rtl/isp_demosaic_px.sv
+F../rtl/isp_demosaic_px.sv
+!i122 0
+L0 11 45
+R6
+R7
+r1
+!s85 0
+31
+R8
+R9
+R10
+!i113 0
+R11
+R12
+visp_lbuf
+R2
+R3
+R4
+!i10b 1
+!s100 0?KP3DUE4DmFV89I7eoGH1
+Ig4=:PNjfF^K9B>[BDZD5Q0
+S1
+R1
+w1797115421
+8../rtl/isp_lbuf.sv
+F../rtl/isp_lbuf.sv
+!i122 0
+L0 7 20
+R6
+R7
+r1
+!s85 0
+31
+R8
+R9
+R10
+!i113 0
+R11
+R12
+Tqrun_opt
+!i145 1
+!i144 0
+!s110 1797115522
+Vi3b2ndb0YYf91H3H]XXB[0
+04 6 4 work tb_top fast 0
+R0
+!s12f OEM25U7 
+!s12b OEM100
+!s124 OEM100
+!s135 nogc
+o-mfcu=macro -L work +libext+.v+.sv -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work} -L {C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl} -suppress vopt-7033,vopt-14436 -work qrun.out/work
+tCvgOpt 0 defaultOptions 1107585188
+nqrun_opt
+OL;O;2025.2;82
+vtb_top
+R2
+R3
+R4
+!i10b 1
+!s100 OaESHaN9UHS`6[1dWGR3H0
+IBNAGW[@neWQnVNbiU9FW`0
+S1
+R1
+R13
+8tb_top.sv
+Ftb_top.sv
+!i122 0
+L0 7 200
+R6
+R7
+r1
+!s85 0
+31
+R8
+R9
+R10
+!i113 0
+R11
+R12

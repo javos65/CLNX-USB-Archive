@@ -1,0 +1,6 @@
+- Entry: 1
+  Time: Wed Dec 16 18:41:51 2026
+  Command: C:\lscc\radiant\2026.1.1\questasim\win64\qrun.exe -mfcu=macro -sv -L work +libext+.v+.sv -l sim.log -reflib 'C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work' -reflib 'C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl' -vlog.options -timescale 1ns/1ps -end -vopt.options -suppress vopt-7033,vopt-14436 -end -vsim.options -suppress vsim-7033,vsim-8630,3009,3389,vsim-16213 -end -top tb_top -f '.run_sim_f\filelist.f' 
+- Entry: 2
+  Time: Wed Dec 16 18:42:29 2026
+  Command: C:\lscc\radiant\2026.1.1\questasim\win64\qrun.exe -mfcu=macro -sv -L work +libext+.v+.sv -l sim.log -reflib 'C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\pmi_work' -reflib 'C:\lscc\radiant\2026.1.1\cae_library\simulation\libs\lifcl' -vlog.options -timescale 1ns/1ps -end -vopt.options -suppress vopt-7033,vopt-14436 -end -vsim.options -suppress vsim-7033,vsim-8630,3009,3389,vsim-16213 -end -top tb_top -f '.run_sim_f\filelist.f' 

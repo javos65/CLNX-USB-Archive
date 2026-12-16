@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<lsccip:ip xmlns:lsccip="http://www.latticesemi.com/XMLSchema/Radiant/ip" xmlns:xi="http://www.w3.org/2001/XInclude" version="2.0" platform="Propel" platform_version="2026.1">
+    <lsccip:general>
+        <lsccip:vendor>custom</lsccip:vendor>
+        <lsccip:library>module</lsccip:library>
+        <lsccip:name>isp_ccm_apb</lsccip:name>
+        <lsccip:display_name>ISP_CCM_APB</lsccip:display_name>
+        <lsccip:version>1.0.1</lsccip:version>
+        <lsccip:category>Custom IP</lsccip:category>
+        <lsccip:keywords>isp, colour correction matrix, ccm, rgb888, apb, 2ppc</lsccip:keywords>
+        <lsccip:min_radiant_version>2026.1</lsccip:min_radiant_version>
+        <lsccip:min_esi_version>2026.1</lsccip:min_esi_version>
+        <lsccip:supported_products>
+            <lsccip:supported_family name="LIFCL" />
+        </lsccip:supported_products>
+        <lsccip:supported_platforms>
+            <lsccip:supported_platform name="esi" />
+            <lsccip:supported_platform name="radiant" />
+        </lsccip:supported_platforms>
+    </lsccip:general>
+    <lsccip:settings>
+        <lsccip:setting id="__dummy__" type="param" value_type="string" conn_mod="isp_ccm_apb" hidden="True" />
+    </lsccip:settings>
+    <lsccip:ports>
+        <lsccip:port name="PCLK" dir="in" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="PRESETn" dir="in" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="PADDR" dir="in" conn_mod="isp_ccm_apb" range="(7,0)" bus_interface="APB_S0" />
+        <lsccip:port name="PSEL" dir="in" conn_mod="isp_ccm_apb" bus_interface="APB_S0" />
+        <lsccip:port name="PENABLE" dir="in" conn_mod="isp_ccm_apb" bus_interface="APB_S0" />
+        <lsccip:port name="PWRITE" dir="in" conn_mod="isp_ccm_apb" bus_interface="APB_S0" />
+        <lsccip:port name="PWDATA" dir="in" conn_mod="isp_ccm_apb" range="(31,0)" bus_interface="APB_S0" />
+        <lsccip:port name="PRDATA" dir="out" conn_mod="isp_ccm_apb" range="(31,0)" bus_interface="APB_S0" />
+        <lsccip:port name="PREADY" dir="out" conn_mod="isp_ccm_apb" bus_interface="APB_S0" />
+        <lsccip:port name="PSLVERR" dir="out" conn_mod="isp_ccm_apb" bus_interface="APB_S0" />
+        <lsccip:port name="pix_clk" dir="in" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="pix_rst_n" dir="in" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="s_axis_tvalid" dir="in" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="s_axis_tdata" dir="in" conn_mod="isp_ccm_apb" range="(47,0)" />
+        <lsccip:port name="s_axis_tlast" dir="in" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="s_axis_tuser" dir="in" conn_mod="isp_ccm_apb" range="(2,0)" />
+        <lsccip:port name="s_axis_tkeep" dir="in" conn_mod="isp_ccm_apb" range="(6,0)" />
+        <lsccip:port name="s_axis_tstrobe" dir="in" conn_mod="isp_ccm_apb" range="(6,0)" />
+        <lsccip:port name="s_axis_tready" dir="out" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="m_axis_tvalid" dir="out" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="m_axis_tdata" dir="out" conn_mod="isp_ccm_apb" range="(47,0)" />
+        <lsccip:port name="m_axis_tlast" dir="out" conn_mod="isp_ccm_apb" />
+        <lsccip:port name="m_axis_tuser" dir="out" conn_mod="isp_ccm_apb" range="(2,0)" />
+        <lsccip:port name="m_axis_tkeep" dir="out" conn_mod="isp_ccm_apb" range="(6,0)" />
+        <lsccip:port name="m_axis_tstrobe" dir="out" conn_mod="isp_ccm_apb" range="(6,0)" />
+    </lsccip:ports>
+    <lsccip:outFileConfigs>
+        <lsccip:fileConfig name="wrapper" rtl_seq="isp_ccm_apb.sv" />
+    </lsccip:outFileConfigs>
+    <xi:include parse="xml" href="bus_interface.xml" />
+    <xi:include parse="xml" href="memory_map.xml" />
+</lsccip:ip>
+
